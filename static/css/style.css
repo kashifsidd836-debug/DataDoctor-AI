@@ -18,3 +18,31 @@ button {
     border-radius: 6px;
     cursor: pointer;
 }
+
+.table-container {
+    overflow-x: auto;
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+.table th {
+    background: #2563eb;
+    color: white;
+}
+
+canvas {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+}

@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis Report - DataDoctor AI</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <h1>Dataset Analysis Report</h1>
+
+    <h2>Dataset Information</h2>
+
+    <p>Total Rows: {{ rows }}</p>
+    <p>Total Columns: {{ columns }}</p>
+    <p>Missing Values: {{ missing }}</p>
+    <p>Duplicate Records: {{ duplicates }}</p>
+
+    <h2>Dataset Preview</h2>
+
+    {{ preview | safe }}
+
+    <br>
+    <a href="/">Upload Another Dataset</a>
+
+</body>
+</html>

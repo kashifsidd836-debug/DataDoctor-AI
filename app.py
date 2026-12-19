@@ -1,6 +1,7 @@
 
 from flask import Flask, render_template, request
 import os
+import pandas as pd
 
 app = Flask(__name__)
 
@@ -24,9 +25,34 @@ def upload():
     if not file.filename.lower().endswith(".csv"):
         return "Only CSV files are allowed."
 
-    file.save(os.path.join(app.config["UPLOAD_FOLDER"], "dataset.csv"))
+    filepath = os.path.join(app.config["UPLOAD_FOLDER"], "dataset.csv")
+    file.save(filepath)
 
-    return "CSV file uploaded successfully!"
+    try:
+        df = pd.read_csv(filepath)
+
+        rows = len(df)
+        columns = len(df.columns)
+        missing = int(df.isnull().sum().sum())
+        duplicates = int(df.duplicated().sum())
+
+        preview = df.head(5).to_html(
+            classes="table",
+            index=False,
+            border=0
+        )
+
+        return render_template(
+            "report.html",
+            rows=rows,
+            columns=columns,
+            missing=missing,
+            duplicates=duplicates,
+            preview=preview
+        )
+
+    except Exception:
+        return "Unable to read CSV file. Please check your dataset."
 
 if __name__ == "__main__":
     app.run(debug=True)

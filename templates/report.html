@@ -1,122 +1,213 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataDoctor AI | Analysis Report</title>
 
-    <title>DataDoctor AI - Analysis Report</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
 
-    <div class="container">
+<div class="layout">
 
-        <h1>DataDoctor AI</h1>
-        <h2>Dataset Analysis Report</h2>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <span>DataDoctor <b>AI</b></span>
+        </div>
+
+        <p class="nav-label">MENU</p>
+
+        <a href="/" class="nav-item">▦ Dashboard</a>
+        <a href="/" class="nav-item active">▤ Analysis Report</a>
+
+        <div class="sidebar-bottom">
+            <div class="profile-icon">DD</div>
+            <div>
+                <strong>DataDoctor AI</strong>
+                <small>Data Analytics Platform</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKSPACE / ANALYSIS</p>
+                <h1>Dataset Analysis Report</h1>
+                <p class="subtitle">Here is your dataset quality overview.</p>
+            </div>
+            <div class="top-badge">✦ Analysis Complete</div>
+        </header>
+
+        <section class="report-banner">
+            <div>
+                <span class="hero-tag">DATA INSIGHTS</span>
+                <h2>Your dataset has been analyzed!</h2>
+                <p>Review your data statistics, quality chart and cleaning recommendations below.</p>
+            </div>
+            <div class="report-symbol">▤</div>
+        </section>
+
+        <h2 class="content-heading">Dataset Overview</h2>
 
         <div class="stats">
 
             <div class="stat-card">
-                <h3>Total Rows</h3>
-                <p>{{ rows }}</p>
+                <div class="stat-top">
+                    <span>Total Rows</span>
+                    <div class="stat-icon purple">▤</div>
+                </div>
+                <h3>{{ rows }}</h3>
+                <small>Dataset records</small>
             </div>
 
             <div class="stat-card">
-                <h3>Total Columns</h3>
-                <p>{{ columns }}</p>
+                <div class="stat-top">
+                    <span>Total Columns</span>
+                    <div class="stat-icon blue">▦</div>
+                </div>
+                <h3>{{ columns }}</h3>
+                <small>Dataset attributes</small>
             </div>
 
             <div class="stat-card">
-                <h3>Missing Values</h3>
-                <p>{{ missing }}</p>
+                <div class="stat-top">
+                    <span>Missing Values</span>
+                    <div class="stat-icon orange">!</div>
+                </div>
+                <h3>{{ missing }}</h3>
+                <small>Empty cells detected</small>
             </div>
 
             <div class="stat-card">
-                <h3>Duplicate Rows</h3>
-                <p>{{ duplicates }}</p>
+                <div class="stat-top">
+                    <span>Duplicate Rows</span>
+                    <div class="stat-icon green">⧉</div>
+                </div>
+                <h3>{{ duplicates }}</h3>
+                <small>Repeated records</small>
             </div>
 
         </div>
 
-        <h2>Dataset Overview Chart</h2>
+        <div class="analysis-grid">
 
-        <div class="chart-container">
-            <canvas id="datasetChart"></canvas>
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Data Quality Overview</h2>
+                        <p>Complete and missing cell distribution</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="qualityChart"></canvas>
+                </div>
+            </section>
+
+            <section class="panel recommendation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Cleaning Recommendations</h2>
+                        <p>Suggestions based on your dataset</p>
+                    </div>
+                    <span class="sparkle">✦</span>
+                </div>
+
+                <ul class="recommendation-list">
+                    {% for item in recommendations %}
+                        <li>
+                            <span class="check-icon">✓</span>
+                            <span>{{ item }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="quality-note">
+                    <strong>Data Quality Check</strong>
+                    <p>Review the suggestions above before using your dataset.</p>
+                </div>
+            </section>
+
         </div>
 
-        <h2>Data Preview</h2>
+        <section class="panel preview-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Dataset Preview</h2>
+                    <p>First five records from your uploaded dataset</p>
+                </div>
+                <span class="preview-tag">LIVE PREVIEW</span>
+            </div>
 
-        <div class="table-container">
-            {{ preview | safe }}
+            <div class="table-container">
+                {{ preview | safe }}
+            </div>
+        </section>
+
+        <section class="download-panel">
+            <div>
+                <h2>Ready to clean your data?</h2>
+                <p>Remove missing records and duplicates, then download your cleaned CSV file.</p>
+            </div>
+
+            <form action="/clean" method="POST">
+                <button type="submit" class="primary-button">
+                    Clean & Download ↓
+                </button>
+            </form>
+        </section>
+
+        <div class="back-link">
+            <a href="/">← Back to Dashboard</a>
         </div>
 
-        <h2>Cleaning Recommendations</h2>
+        <footer>
+            © 2026 DataDoctor AI. Smart Data Analysis Platform.
+        </footer>
 
-        <div class="recommendations">
+    </main>
+</div>
 
-            <ul>
-                {% for item in recommendations %}
-                    <li>{{ item }}</li>
-                {% endfor %}
-            </ul>
+<script>
+    const completeCells = Math.max(0, ({{ rows }} * {{ columns }}) - {{ missing }});
+    const missingCells = {{ missing }};
 
-        </div>
+    new Chart(document.getElementById("qualityChart"), {
+        type: "doughnut",
 
-        <form action="/clean" method="POST">
-            <button type="submit">Clean & Download Dataset</button>
-        </form>
+        data: {
+            labels: ["Complete Cells", "Missing Cells"],
+            datasets: [{
+                data: [completeCells, missingCells],
+                backgroundColor: ["#7155e8", "#f59e0b"],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
 
-        <br>
-
-        <a href="/">Upload Another Dataset</a>
-
-    </div>
-
-    <script>
-
-        const labels = {{ chart_labels | tojson }};
-        const values = {{ chart_values | tojson }};
-
-        const ctx = document.getElementById('datasetChart');
-
-        new Chart(ctx, {
-            type: 'bar',
-
-            data: {
-                labels: labels,
-
-                datasets: [{
-                    label: 'Dataset Information',
-                    data: values,
-                    backgroundColor: [
-                        '#2563eb',
-                        '#16a34a',
-                        '#f59e0b',
-                        '#dc2626'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-
-            options: {
-                responsive: true,
-
-                scales: {
-                    y: {
-                        beginAtZero: true
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "72%",
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 22
                     }
                 }
             }
-        });
-
-    </script>
+        }
+    });
+</script>
 
 </body>
 </html>

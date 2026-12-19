@@ -113,6 +113,50 @@
 
         </section>
 
+        
+<section class="panel preview-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Recent Uploads</h2>
+            <p>Your previously uploaded datasets</p>
+        </div>
+        <span class="preview-tag">DATABASE</span>
+    </div>
+
+    <div class="table-container">
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Dataset Name</th>
+                    <th>Rows</th>
+                    <th>Columns</th>
+                    <th>Missing Values</th>
+                    <th>Uploaded At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in recent_uploads %}
+                <tr>
+                    <td>{{ item.filename }}</td>
+                    <td>{{ item.total_rows }}</td>
+                    <td>{{ item.total_columns }}</td>
+                    <td>{{ item.missing_values }}</td>
+                    <td>{{ item.uploaded_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No datasets uploaded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</section>
+
         <footer>
             © 2026 DataDoctor AI. Smart Data Analysis Platform.
         </footer>

@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_file
 import os
 import pandas as pd
 
@@ -25,34 +25,40 @@ def upload():
     if not file.filename.lower().endswith(".csv"):
         return "Only CSV files are allowed."
 
-    filepath = os.path.join(app.config["UPLOAD_FOLDER"], "dataset.csv")
+    filepath = os.path.join(UPLOAD_FOLDER, "dataset.csv")
     file.save(filepath)
 
     try:
         df = pd.read_csv(filepath)
 
-        rows = len(df)
-        columns = len(df.columns)
-        missing = int(df.isnull().sum().sum())
-        duplicates = int(df.duplicated().sum())
-
-        preview = df.head(5).to_html(
-            classes="table",
-            index=False,
-            border=0
-        )
-
         return render_template(
             "report.html",
-            rows=rows,
-            columns=columns,
-            missing=missing,
-            duplicates=duplicates,
-            preview=preview
+            rows=len(df),
+            columns=len(df.columns),
+            missing=int(df.isnull().sum().sum()),
+            duplicates=int(df.duplicated().sum()),
+            preview=df.head(5).to_html(index=False, classes="table")
         )
 
     except Exception:
-        return "Unable to read CSV file. Please check your dataset."
+        return "Unable to read CSV file."
+
+@app.route("/clean", methods=["POST"])
+def clean():
+    filepath = os.path.join(UPLOAD_FOLDER, "dataset.csv")
+
+    if not os.path.exists(filepath):
+        return "Please upload a dataset first."
+
+    df = pd.read_csv(filepath)
+
+    df = df.dropna()
+    df = df.drop_duplicates()
+
+    cleaned_path = os.path.join(UPLOAD_FOLDER, "cleaned_dataset.csv")
+    df.to_csv(cleaned_path, index=False)
+
+    return send_file(cleaned_path, as_attachment=True)
 
 if __name__ == "__main__":
     app.run(debug=True)

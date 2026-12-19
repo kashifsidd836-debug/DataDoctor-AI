@@ -1,59 +1,113 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Analysis Report - DataDoctor AI</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DataDoctor AI - Analysis Report</title>
+
     <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
+          href="{{ url_for('static', filename='css/style.css') }}">
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
 
-    <h1>DataDoctor AI</h1>
-    <h2>Dataset Analysis Report</h2>
+    <div class="container">
 
-    <p>Total Rows: {{ rows }}</p>
-    <p>Total Columns: {{ columns }}</p>
-    <p>Missing Values: {{ missing }}</p>
-    <p>Duplicate Records: {{ duplicates }}</p>
+        <h1>DataDoctor AI</h1>
+        <h2>Dataset Analysis Report</h2>
 
-    <h2>Dataset Preview</h2>
-    <div class="table-container">
-        {{ preview | safe }}
-    </div>
+        <div class="stats">
 
-    <h2>Data Quality Overview</h2>
+            <div class="stat-card">
+                <h3>Total Rows</h3>
+                <p>{{ rows }}</p>
+            </div>
 
-    <div style="max-width:500px; margin:auto;">
-        <canvas id="qualityChart"></canvas>
+            <div class="stat-card">
+                <h3>Total Columns</h3>
+                <p>{{ columns }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Missing Values</h3>
+                <p>{{ missing }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Duplicate Rows</h3>
+                <p>{{ duplicates }}</p>
+            </div>
+
+        </div>
+
+        <h2>Dataset Overview Chart</h2>
+
+        <div class="chart-container">
+            <canvas id="datasetChart"></canvas>
+        </div>
+
+        <h2>Data Preview</h2>
+
+        <div class="table-container">
+            {{ preview | safe }}
+        </div>
+
+        <h2>Cleaning Recommendations</h2>
+
+        <div class="recommendations">
+
+            <ul>
+                {% for item in recommendations %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+        <form action="/clean" method="POST">
+            <button type="submit">Clean & Download Dataset</button>
+        </form>
+
+        <br>
+
+        <a href="/">Upload Another Dataset</a>
+
     </div>
 
     <script>
-        const ctx = document.getElementById('qualityChart');
+
+        const labels = {{ chart_labels | tojson }};
+        const values = {{ chart_values | tojson }};
+
+        const ctx = document.getElementById('datasetChart');
 
         new Chart(ctx, {
             type: 'bar',
+
             data: {
-                labels: ['Rows', 'Columns', 'Missing Values', 'Duplicates'],
+                labels: labels,
+
                 datasets: [{
-                    label: 'Dataset Statistics',
-                    data: [
-                        {{ rows }},
-                        {{ columns }},
-                        {{ missing }},
-                        {{ duplicates }}
-                    ],
+                    label: 'Dataset Information',
+                    data: values,
                     backgroundColor: [
                         '#2563eb',
                         '#16a34a',
                         '#f59e0b',
-                        '#ef4444'
-                    ]
+                        '#dc2626'
+                    ],
+                    borderWidth: 1
                 }]
             },
+
             options: {
                 responsive: true,
+
                 scales: {
                     y: {
                         beginAtZero: true
@@ -61,16 +115,8 @@
                 }
             }
         });
+
     </script>
-
-    <h2>Data Cleaning</h2>
-
-    <form action="/clean" method="POST">
-        <button type="submit">Clean & Download Dataset</button>
-    </form>
-
-    <br>
-    <a href="/">Upload Another Dataset</a>
 
 </body>
 </html>

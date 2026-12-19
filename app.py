@@ -1,22 +1,76 @@
 
 from flask import Flask, render_template, request, send_file
 import os
+import sqlite3
+import uuid
 import pandas as pd
+from datetime import datetime
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-UPLOAD_FOLDER = "uploads"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+DATABASE = os.path.join(BASE_DIR, "datadoctor.db")
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 
+# DATABASE CONNECTION
+def get_db_connection():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+# CREATE DATABASE TABLE
+def init_db():
+    conn = get_db_connection()
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS datasets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            filename TEXT NOT NULL,
+            stored_filename TEXT NOT NULL,
+            total_rows INTEGER,
+            total_columns INTEGER,
+            missing_values INTEGER,
+            duplicate_rows INTEGER,
+            uploaded_at TEXT
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
+
+# DASHBOARD
 @app.route("/")
 def home():
-    return render_template("index.html")
+
+    conn = get_db_connection()
+
+    recent_uploads = conn.execute("""
+        SELECT * FROM datasets
+        ORDER BY id DESC
+        LIMIT 5
+    """).fetchall()
+
+    conn.close()
+
+    return render_template(
+        "index.html",
+        recent_uploads=recent_uploads
+    )
 
 
+# UPLOAD AND ANALYZE DATASET
 @app.route("/upload", methods=["POST"])
 def upload():
 
@@ -28,12 +82,21 @@ def upload():
     if not file.filename.lower().endswith(".csv"):
         return "Only CSV files are allowed."
 
-    filepath = os.path.join(UPLOAD_FOLDER, "dataset.csv")
+    original_name = secure_filename(file.filename)
+
+    if not original_name:
+        return "Invalid file name."
+
+    unique_name = str(uuid.uuid4()) + ".csv"
+    filepath = os.path.join(UPLOAD_FOLDER, unique_name)
+
     file.save(filepath)
 
     try:
         df = pd.read_csv(filepath)
 
+        rows = len(df)
+        columns = len(df.columns)
         missing = int(df.isnull().sum().sum())
         duplicates = int(df.duplicated().sum())
 
@@ -65,38 +128,68 @@ def upload():
             border=0
         )
 
-        chart_labels = ["Rows", "Columns", "Missing", "Duplicates"]
+        conn = get_db_connection()
 
-        chart_values = [
-            len(df),
-            len(df.columns),
+        conn.execute("""
+            INSERT INTO datasets
+            (filename, stored_filename, total_rows,
+             total_columns, missing_values, duplicate_rows, uploaded_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            original_name,
+            unique_name,
+            rows,
+            columns,
             missing,
-            duplicates
-        ]
+            duplicates,
+            datetime.now().strftime("%d-%m-%Y %I:%M %p")
+        ))
+
+        conn.commit()
+        conn.close()
 
         return render_template(
             "report.html",
-            rows=len(df),
-            columns=len(df.columns),
+            rows=rows,
+            columns=columns,
             missing=missing,
             duplicates=duplicates,
             preview=preview,
             recommendations=recommendations,
-            chart_labels=chart_labels,
-            chart_values=chart_values
+            filename=original_name
         )
 
     except Exception:
+        if os.path.exists(filepath):
+            os.remove(filepath)
+
         return "Unable to read CSV file. Please check your dataset."
 
 
+# CLEAN AND DOWNLOAD
 @app.route("/clean", methods=["POST"])
 def clean():
 
-    filepath = os.path.join(UPLOAD_FOLDER, "dataset.csv")
+    conn = get_db_connection()
+
+    dataset = conn.execute("""
+        SELECT * FROM datasets
+        ORDER BY id DESC
+        LIMIT 1
+    """).fetchone()
+
+    conn.close()
+
+    if dataset is None:
+        return "Please upload a dataset first."
+
+    filepath = os.path.join(
+        UPLOAD_FOLDER,
+        dataset["stored_filename"]
+    )
 
     if not os.path.exists(filepath):
-        return "Please upload a dataset first."
+        return "Dataset file not found."
 
     try:
         df = pd.read_csv(filepath)
@@ -111,7 +204,10 @@ def clean():
 
         df.to_csv(cleaned_path, index=False)
 
-        return send_file(cleaned_path, as_attachment=True)
+        return send_file(
+            cleaned_path,
+            as_attachment=True
+        )
 
     except Exception:
         return "Unable to clean the dataset."

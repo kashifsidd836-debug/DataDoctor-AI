@@ -5,12 +5,13 @@
     <title>Analysis Report - DataDoctor AI</title>
     <link rel="stylesheet"
     href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
 
-    <h1>Dataset Analysis Report</h1>
-
-    <h2>Dataset Information</h2>
+    <h1>DataDoctor AI</h1>
+    <h2>Dataset Analysis Report</h2>
 
     <p>Total Rows: {{ rows }}</p>
     <p>Total Columns: {{ columns }}</p>
@@ -18,8 +19,49 @@
     <p>Duplicate Records: {{ duplicates }}</p>
 
     <h2>Dataset Preview</h2>
+    <div class="table-container">
+        {{ preview | safe }}
+    </div>
 
-    {{ preview | safe }}
+    <h2>Data Quality Overview</h2>
+
+    <div style="max-width:500px; margin:auto;">
+        <canvas id="qualityChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('qualityChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Rows', 'Columns', 'Missing Values', 'Duplicates'],
+                datasets: [{
+                    label: 'Dataset Statistics',
+                    data: [
+                        {{ rows }},
+                        {{ columns }},
+                        {{ missing }},
+                        {{ duplicates }}
+                    ],
+                    backgroundColor: [
+                        '#2563eb',
+                        '#16a34a',
+                        '#f59e0b',
+                        '#ef4444'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
 
     <h2>Data Cleaning</h2>
 

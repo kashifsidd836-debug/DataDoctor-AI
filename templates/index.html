@@ -11,14 +11,21 @@
 </head>
 
 <body>
-    <h1>DataDoctor AI</h1>
 
+    <h1>DataDoctor AI</h1>
     <h2>Smart Data Cleaning and Analysis</h2>
 
-    <p>
-        Analyze your datasets and identify data quality issues.
-    </p>
+    <p>Analyze your datasets and identify data quality issues.</p>
 
-    <button>Upload Dataset</button>
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+
+        <input type="file" name="dataset" accept=".csv" required>
+
+        <br><br>
+
+        <button type="submit">Upload Dataset</button>
+
+    </form>
+
 </body>
 </html>

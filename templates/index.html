@@ -4,28 +4,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DataDoctor AI</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='css/style.css') }}">
+    <title>DataDoctor AI | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
 
-    <h1>DataDoctor AI</h1>
-    <h2>Smart Data Cleaning and Analysis</h2>
+<div class="layout">
 
-    <p>Analyze your datasets and identify data quality issues.</p>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <span>DataDoctor <b>AI</b></span>
+        </div>
 
-    <form action="/upload" method="POST" enctype="multipart/form-data">
+        <p class="nav-label">MENU</p>
 
-        <input type="file" name="dataset" accept=".csv" required>
+        <a href="/" class="nav-item active">▦ Dashboard</a>
+        <a href="#upload" class="nav-item">⇧ Upload Dataset</a>
+        <a href="#features" class="nav-item">✧ Features</a>
 
-        <br><br>
+        <div class="sidebar-bottom">
+            <div class="profile-icon">DD</div>
+            <div>
+                <strong>DataDoctor AI</strong>
+                <small>Data Analytics Platform</small>
+            </div>
+        </div>
+    </aside>
 
-        <button type="submit">Upload Dataset</button>
+    <main class="main-content">
 
-    </form>
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKSPACE / DASHBOARD</p>
+                <h1>Welcome to DataDoctor AI 👋</h1>
+                <p class="subtitle">Your smart workspace for better data quality.</p>
+            </div>
+            <div class="top-badge">✦ AI Powered Analytics</div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">SMART DATA ANALYSIS</span>
+                <h2>Turn messy data into<br>meaningful insights.</h2>
+                <p>Upload your dataset, discover data quality issues and get useful cleaning recommendations.</p>
+                <a href="#upload" class="hero-button">Start Analyzing →</a>
+            </div>
+            <div class="hero-art">✧</div>
+        </section>
+
+        <section class="section-heading" id="features">
+            <div>
+                <h2>What you can do</h2>
+                <p>Everything you need to understand your dataset.</p>
+            </div>
+        </section>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon purple">▤</div>
+                <h3>Dataset Analysis</h3>
+                <p>Explore rows, columns and dataset information.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon blue">⌕</div>
+                <h3>Quality Detection</h3>
+                <p>Identify missing values and duplicate records.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon green">✧</div>
+                <h3>Smart Recommendations</h3>
+                <p>Get suggestions to improve your data quality.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon orange">↧</div>
+                <h3>Data Cleaning</h3>
+                <p>Clean your dataset and download the result.</p>
+            </div>
+
+        </div>
+
+        <section class="upload-section" id="upload">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Upload Your Dataset</h2>
+                    <p>Start by selecting a CSV file from your computer.</p>
+                </div>
+            </div>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <label class="upload-box">
+                    <input type="file" name="dataset" accept=".csv" required>
+                    <div class="upload-icon">⇧</div>
+                    <h3>Choose your dataset</h3>
+                    <p>Click here to browse your files</p>
+                    <span>Supported format: CSV · Maximum size: 10 MB</span>
+                </label>
+
+                <button type="submit" class="primary-button">
+                    Analyze Dataset →
+                </button>
+            </form>
+
+        </section>
+
+        <footer>
+            © 2026 DataDoctor AI. Smart Data Analysis Platform.
+        </footer>
+
+    </main>
+</div>
 
 </body>
 </html>
